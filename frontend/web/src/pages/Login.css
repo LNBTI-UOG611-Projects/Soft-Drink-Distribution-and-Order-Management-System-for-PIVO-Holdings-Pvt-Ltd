@@ -70,7 +70,7 @@
 
 .pivo-login-main {
   min-height: calc(100vh - 100px);
-  padding: 56px 32px;
+  padding: 32px 32px;
 
   background: linear-gradient(
     110deg,
@@ -120,7 +120,7 @@
   color: #717d79;
   font-size: 16px;
   line-height: 1.7;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
 /* Form */
@@ -130,7 +130,7 @@
 }
 
 .pivo-form-field {
-  margin-bottom: 22px;
+  margin-bottom: 18px;
 }
 
 .pivo-form-field > label {
@@ -277,7 +277,7 @@
 
 .pivo-register-text {
   text-align: center;
-  margin-top: 24px;
+  margin-top: 18px;
   color: #717d79;
   font-size: 14px;
 }
@@ -369,4 +369,14 @@
   .pivo-form-options {
     flex-wrap: wrap;
   }
+}
+
+/* Keep autofilled inputs consistent with the PIVO theme */
+
+.pivo-input-group input:-webkit-autofill,
+.pivo-input-group input:-webkit-autofill:hover,
+.pivo-input-group input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: #101a26;
+  caret-color: #101a26;
 }

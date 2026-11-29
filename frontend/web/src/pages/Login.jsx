@@ -1,16 +1,17 @@
 
 import { useState } from 'react';
-import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { FaEnvelope } from 'react-icons/fa';
 
 import pivoLogo from '../assets/pivo-logo.png';
 import heroImage from '../assets/pivo-product-poster-preview.png';
+import FormInput from '../components/auth/FormInput';
+import PasswordInput from '../components/auth/PasswordInput';
 
 import './Login.css';
 
 function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [feedback, setFeedback] = useState('');
 
@@ -67,50 +68,29 @@ function Login() {
 
             <form className="pivo-login-form" onSubmit={handleLogin}>
 
-              <div className="pivo-form-field">
-                <label htmlFor="login-email">Email Address</label>
+              
+            <FormInput
+              id="login-email"
+              label="Email Address"
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              icon={FaEnvelope}
+              autoComplete="username"
+              required
+            />
+              
+            <PasswordInput
+              id="login-password"
+              label="Password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
+              required
+            />
 
-                <div className="pivo-input-group">
-                  <FaEnvelope className="pivo-input-icon" aria-hidden="true" />
-
-                  <input
-                    id="login-email"
-                    type="email"
-                    placeholder="Enter your email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    autoComplete="username"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="pivo-form-field">
-                <label htmlFor="login-password">Password</label>
-
-                <div className="pivo-input-group">
-                  <FaLock className="pivo-input-icon" aria-hidden="true" />
-
-                  <input
-                    id="login-password"
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    autoComplete="current-password"
-                    required
-                  />
-
-                  <button
-                    type="button"
-                    className="pivo-password-toggle"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <FaEyeSlash /> : <FaEye />}
-                  </button>
-                </div>
-              </div>
 
               <div className="pivo-form-options">
                 <label className="pivo-remember">
