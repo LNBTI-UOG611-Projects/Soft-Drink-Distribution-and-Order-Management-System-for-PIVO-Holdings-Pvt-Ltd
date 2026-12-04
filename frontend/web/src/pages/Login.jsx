@@ -15,12 +15,74 @@ function Login() {
   const [rememberMe, setRememberMe] = useState(false);
   const [feedback, setFeedback] = useState('');
 
-  const handleLogin = (event) => {
-    event.preventDefault();
+  const [errors, setErrors] = useState({
+  email: '',
+  password: '',
+});
 
-    // Authentication and custom validation will be added later.
-    setFeedback('Login UI preview only. Authentication is not connected yet.');
+
+const handleEmailChange = (event) => {
+  setEmail(event.target.value);
+
+  setErrors((previousErrors) => ({
+    ...previousErrors,
+    email: '',
+  }));
+
+  setFeedback('');
+};
+
+const handlePasswordChange = (event) => {
+  setPassword(event.target.value);
+
+  setErrors((previousErrors) => ({
+    ...previousErrors,
+    password: '',
+  }));
+
+  setFeedback('');
+};
+
+
+
+
+const handleLogin = (event) => {
+  event.preventDefault();
+
+  const newErrors = {
+    email: '',
+    password: '',
   };
+
+  const trimmedEmail = email.trim();
+
+  // Validate email
+  if (!trimmedEmail) {
+    newErrors.email = 'Email address is required.';
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    newErrors.email = 'Please enter a valid email address.';
+  }
+
+  // Validate password
+  if (!password.trim()) {
+    newErrors.password = 'Password is required.';
+  }
+
+  // Update error messages
+  setErrors(newErrors);
+
+  // Stop if any validation errors exist
+  if (newErrors.email || newErrors.password) {
+    setFeedback('');
+    return;
+  }
+
+  // Actual authentication will be implemented later
+  setFeedback(
+    'Input validation passed. Authentication is not connected yet.'
+  );
+};
+
 
   return (
     <div className="pivo-auth">
@@ -66,30 +128,40 @@ function Login() {
               and stay connected with PIVO.
             </p>
 
-            <form className="pivo-login-form" onSubmit={handleLogin}>
+            <form
+              className="pivo-login-form"
+              onSubmit={handleLogin}
+              noValidate
+            >
 
               
-            <FormInput
-              id="login-email"
-              label="Email Address"
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              icon={FaEnvelope}
-              autoComplete="username"
-              required
-            />
+            
+              <FormInput
+                id="login-email"
+                label="Email Address"
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={handleEmailChange}
+                icon={FaEnvelope}
+                autoComplete="username"
+                required
+                error={errors.email}
+              />
+
               
-            <PasswordInput
-              id="login-password"
-              label="Password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="current-password"
-              required
-            />
+            
+              <PasswordInput
+                id="login-password"
+                label="Password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={handlePasswordChange}
+                autoComplete="current-password"
+                required
+                error={errors.password}
+              />
+
 
 
               <div className="pivo-form-options">

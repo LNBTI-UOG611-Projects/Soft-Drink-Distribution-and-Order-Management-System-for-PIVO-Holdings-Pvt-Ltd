@@ -9,12 +9,13 @@ function FormInput({
   icon: Icon,
   autoComplete,
   required = false,
+  error = '',
 }) {
   return (
     <div className="pivo-form-field">
       <label htmlFor={id}>{label}</label>
 
-      <div className="pivo-input-group">
+      <div className={`pivo-input-group ${error ? 'has-error' : ''}`}>
         {Icon && (
           <Icon
             className="pivo-input-icon"
@@ -31,8 +32,16 @@ function FormInput({
           onChange={onChange}
           autoComplete={autoComplete}
           required={required}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
         />
       </div>
+
+      {error && (
+        <p id={`${id}-error`} className="pivo-error-message" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -380,3 +380,22 @@
   -webkit-text-fill-color: #101a26;
   caret-color: #101a26;
 }
+
+
+/* Input validation styles */
+
+.pivo-input-group.has-error {
+  border-color: #dc3545;
+}
+
+.pivo-input-group.has-error:focus-within {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.12);
+}
+
+.pivo-error-message {
+  color: #dc3545;
+  font-size: 13px;
+  line-height: 1.4;
+  margin: 7px 0 0;
+}

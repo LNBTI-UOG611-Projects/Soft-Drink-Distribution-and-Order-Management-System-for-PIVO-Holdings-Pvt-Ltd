@@ -10,6 +10,7 @@ function PasswordInput({
   onChange,
   autoComplete = 'current-password',
   required = false,
+  error = '',
 }) {
   const [showPassword, setShowPassword] = useState(false);
 
@@ -17,7 +18,7 @@ function PasswordInput({
     <div className="pivo-form-field">
       <label htmlFor={id}>{label}</label>
 
-      <div className="pivo-input-group">
+      <div className={`pivo-input-group ${error ? 'has-error' : ''}`}>
         <FaLock
           className="pivo-input-icon"
           aria-hidden="true"
@@ -32,21 +33,27 @@ function PasswordInput({
           onChange={onChange}
           autoComplete={autoComplete}
           required={required}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
         />
 
         <button
           type="button"
           className="pivo-password-toggle"
           onClick={() => setShowPassword(!showPassword)}
-          aria-label={
-            showPassword ? 'Hide password' : 'Show password'
-          }
+          aria-label={showPassword ? 'Hide password' : 'Show password'}
           aria-pressed={showPassword}
           aria-controls={id}
         >
           {showPassword ? <FaEyeSlash /> : <FaEye />}
         </button>
       </div>
+
+      {error && (
+        <p id={`${id}-error`} className="pivo-error-message" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
