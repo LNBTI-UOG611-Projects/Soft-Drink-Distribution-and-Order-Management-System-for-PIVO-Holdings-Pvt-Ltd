@@ -48,6 +48,27 @@ export default function App() {
             />
           }
         />
+
+        <Route
+          path="/products"
+          element={
+            <ComingSoon
+              title="PIVO Products"
+              description="Product catalogue integration is in progress."
+            />
+          }
+        />
+
+        <Route
+          path="/dashboard"
+          element={
+            <ComingSoon
+              title="PIVO Dashboard"
+              description="Dashboard and role-based access integration is in progress."
+            />
+          }
+        />
+
       </Routes>
     </BrowserRouter>
   );
