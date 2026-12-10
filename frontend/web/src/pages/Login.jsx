@@ -6,83 +6,133 @@ import pivoLogo from '../assets/pivo-logo.png';
 import heroImage from '../assets/pivo-product-poster-preview.png';
 import FormInput from '../components/auth/FormInput';
 import PasswordInput from '../components/auth/PasswordInput';
+import apiClient from '../services/apiClient';
 
 import './Login.css';
 
-function Login() {
+function Login({ onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [feedbackType, setFeedbackType] = useState('info');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [errors, setErrors] = useState({
-  email: '',
-  password: '',
-});
-
-
-const handleEmailChange = (event) => {
-  setEmail(event.target.value);
-
-  setErrors((previousErrors) => ({
-    ...previousErrors,
-    email: '',
-  }));
-
-  setFeedback('');
-};
-
-const handlePasswordChange = (event) => {
-  setPassword(event.target.value);
-
-  setErrors((previousErrors) => ({
-    ...previousErrors,
-    password: '',
-  }));
-
-  setFeedback('');
-};
-
-
-
-
-const handleLogin = (event) => {
-  event.preventDefault();
-
-  const newErrors = {
     email: '',
     password: '',
+  });
+
+  const handleEmailChange = (event) => {
+    setEmail(event.target.value);
+    setErrors((previousErrors) => ({
+      ...previousErrors,
+      email: '',
+    }));
+    setFeedback('');
   };
 
-  const trimmedEmail = email.trim();
-
-  // Validate email
-  if (!trimmedEmail) {
-    newErrors.email = 'Email address is required.';
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-    newErrors.email = 'Please enter a valid email address.';
-  }
-
-  // Validate password
-  if (!password.trim()) {
-    newErrors.password = 'Password is required.';
-  }
-
-  // Update error messages
-  setErrors(newErrors);
-
-  // Stop if any validation errors exist
-  if (newErrors.email || newErrors.password) {
+  const handlePasswordChange = (event) => {
+    setPassword(event.target.value);
+    setErrors((previousErrors) => ({
+      ...previousErrors,
+      password: '',
+    }));
     setFeedback('');
-    return;
-  }
+  };
 
-  // Actual authentication will be implemented later
-  setFeedback(
-    'Input validation passed. Authentication is not connected yet.'
-  );
-};
+  const handleLogin = async (event) => {
+    event.preventDefault();
 
+    if (isSubmitting) return;
+
+    const newErrors = {
+      email: '',
+      password: '',
+    };
+
+    const trimmedEmail = email.trim();
+
+    // Client-side validation
+    if (!trimmedEmail) {
+      newErrors.email = 'Email address is required.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      newErrors.email = 'Please enter a valid email address.';
+    }
+
+    if (!password.trim()) {
+      newErrors.password = 'Password is required.';
+    }
+
+    setErrors(newErrors);
+    setFeedback('');
+
+    if (newErrors.email || newErrors.password) {
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      // Step 1: Initialize Sanctum CSRF protection
+      await apiClient.get('/sanctum/csrf-cookie');
+
+      // Step 2: Authenticate with Laravel
+      const response = await apiClient.post('/login', {
+        email: trimmedEmail,
+        password,
+        remember: rememberMe,
+      });
+
+      // Step 3: Handle successful login
+      const authenticatedUser = response.data.user;
+
+      setPassword('');
+      setFeedbackType('success');
+      setFeedback('Login successful!');
+
+      // Pass user and roles to App.jsx
+      if (onLogin) {
+        onLogin(authenticatedUser);
+      }
+
+    } catch (error) {
+      const status = error.response?.status;
+
+      setFeedbackType('error');
+
+      if (!error.response) {
+        setFeedback(
+          'Cannot connect to the server. Please check your connection.'
+        );
+      } else if (status === 401) {
+        setFeedback(
+          'Invalid email, password, or inactive account.'
+        );
+      } else if (status === 422) {
+        const serverErrors = error.response.data?.errors || {};
+
+        setErrors({
+          email: serverErrors.email?.[0] || '',
+          password: serverErrors.password?.[0] || '',
+        });
+
+        setFeedback(
+          'Please check the information you entered.'
+        );
+      } else if (status === 419) {
+        setFeedback(
+          'Your session expired. Please try logging in again.'
+        );
+      } else {
+        setFeedback(
+          'Login failed. Please try again later.'
+        );
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="pivo-auth">
@@ -134,8 +184,6 @@ const handleLogin = (event) => {
               noValidate
             >
 
-              
-            
               <FormInput
                 id="login-email"
                 label="Email Address"
@@ -149,8 +197,6 @@ const handleLogin = (event) => {
                 error={errors.email}
               />
 
-              
-            
               <PasswordInput
                 id="login-password"
                 label="Password"
@@ -162,14 +208,14 @@ const handleLogin = (event) => {
                 error={errors.password}
               />
 
-
-
               <div className="pivo-form-options">
                 <label className="pivo-remember">
                   <input
                     type="checkbox"
                     checked={rememberMe}
-                    onChange={(event) => setRememberMe(event.target.checked)}
+                    onChange={(event) =>
+                      setRememberMe(event.target.checked)
+                    }
                   />
                   Remember Me
                 </label>
@@ -177,18 +223,33 @@ const handleLogin = (event) => {
                 <button
                   type="button"
                   className="pivo-text-button"
-                  onClick={() => setFeedback('Password recovery will be added later.')}
+                  onClick={() =>
+                    setFeedback(
+                      'Password recovery will be added later.'
+                    )
+                  }
                 >
                   Forgot Password?
                 </button>
               </div>
 
-              <button type="submit" className="pivo-login-button">
-                Login
+              <button
+                type="submit"
+                className="pivo-login-button"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? 'Signing In...' : 'Login'}
               </button>
 
               {feedback && (
-                <p className="pivo-feedback" role="status">
+                <p
+                  className="pivo-feedback"
+                  role={
+                    feedbackType === 'error'
+                      ? 'alert'
+                      : 'status'
+                  }
+                >
                   {feedback}
                 </p>
               )}
@@ -198,7 +259,11 @@ const handleLogin = (event) => {
                 <button
                   type="button"
                   className="pivo-text-button"
-                  onClick={() => setFeedback('Shop Owner Registration will be added later.')}
+                  onClick={() =>
+                    setFeedback(
+                      'Shop Owner Registration will be added later.'
+                    )
+                  }
                 >
                   Register your shop
                 </button>
