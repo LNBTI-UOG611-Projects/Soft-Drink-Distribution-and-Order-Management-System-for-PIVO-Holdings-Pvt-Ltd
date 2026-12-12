@@ -1,6 +1,8 @@
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import HomePage from './pages/HomePage.jsx';
+import ManagerDashboard from './pages/ManagerDashboard.jsx';
+import AdminUsers from './pages/AdminUsers.jsx';
 
 function ComingSoon({ title, description }) {
   return (
@@ -69,6 +71,9 @@ export default function App() {
           }
         />
 
+        <Route path="/manager" element={<ManagerDashboard />} />
+        <Route path="/admin/users" element={<AdminUsers />} />
+      
       </Routes>
     </BrowserRouter>
   );
