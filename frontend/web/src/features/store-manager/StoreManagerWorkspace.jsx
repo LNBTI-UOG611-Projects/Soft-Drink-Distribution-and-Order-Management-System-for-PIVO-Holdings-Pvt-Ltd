@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import DashboardLayout from '../store-finance-shared/components/DashboardLayout';
 import StoreDashboard from './pages/StoreDashboard';
 import ProductManagement from './pages/ProductManagement';
+import InventoryManagement from './pages/InventoryManagement';
 import { getProducts } from './services/productService';
 
 const navigation = [
@@ -97,25 +98,7 @@ export default function StoreManagerWorkspace({
           onProductsChanged={refreshProducts}
         />
       ) : (
-        <section className="rounded-xl border border-slate-200 bg-white p-6">
-
-          <h1 className="text-2xl font-bold">
-            Inventory Management
-          </h1>
-
-          <p className="mt-3 text-slate-600">
-            This module is currently under development.
-          </p>
-
-          <button
-            type="button"
-            onClick={() => setActivePage('dashboard')}
-            className="mt-5 rounded-lg bg-green-800 px-4 py-2 font-medium text-white hover:bg-green-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-800"
-          >
-            Back to dashboard
-          </button>
-
-        </section>
+        <InventoryManagement products={products} />
       )}
 
     </DashboardLayout>

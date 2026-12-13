@@ -84,21 +84,43 @@ export async function getProducts() {
   return structuredClone(products);
 }
 
+
 export function getAvailableStock(product) {
-  if (!product.inventory) {
+  const inventory = product.inventory;
+
+  if (!inventory) {
     return null;
   }
 
-  return (
-    product.inventory.quantity_on_hand -
-    product.inventory.quantity_reserved
-  );
+  const onHand = inventory.quantity_on_hand;
+  const reserved = inventory.quantity_reserved;
+
+  if (
+    !Number.isInteger(onHand) ||
+    !Number.isInteger(reserved) ||
+    onHand < 0 ||
+    reserved < 0 ||
+    reserved > onHand
+  ) {
+    return null;
+  }
+
+  return onHand - reserved;
 }
 
 export function getStockStatus(product) {
   const available = getAvailableStock(product);
 
-  if (available === null || available < 0) {
+  if (available === null) {
+    return 'unknown';
+  }
+
+  const reorderLevel = product.inventory.reorder_level;
+
+  if (
+    !Number.isInteger(reorderLevel) ||
+    reorderLevel < 0
+  ) {
     return 'unknown';
   }
 
@@ -106,14 +128,13 @@ export function getStockStatus(product) {
     return 'out_of_stock';
   }
 
-  const reorderLevel = product.inventory.reorder_level;
-
   if (reorderLevel > 0 && available <= reorderLevel) {
     return 'low_stock';
   }
 
   return 'in_stock';
 }
+
 
 export function getProductSummary(items) {
   const activeProducts = items.filter(
