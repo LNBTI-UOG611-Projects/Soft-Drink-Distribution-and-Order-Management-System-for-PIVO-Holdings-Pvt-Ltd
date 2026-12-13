@@ -29,6 +29,21 @@ class AdminUserController extends Controller
         abort_unless($authorized, 403, 'Administrator permission required.');
     }
 
+    private function logAction(Request $request, string $action, int $id, ?array $before, ?array $after): void
+    {
+        // Never log user passwords, hashes, or authentication secrets.
+        DB::table('audit_logs')->insert([
+            'user_id' => $request->user()->id,
+            'action' => $action,
+            'entity_type' => 'user',
+            'entity_id' => $id,
+            'old_values' => $before === null ? null : json_encode($before),
+            'new_values' => $after === null ? null : json_encode($after),
+            'ip_address' => $request->ip(),
+            'created_at' => now(),
+        ]);
+    }
+
     private function formatUser(object $user): array
     {
         $roles = DB::table('user_roles')
@@ -75,7 +90,7 @@ class AdminUserController extends Controller
             'role_ids' => ['required', 'array', 'min:1'],
             'role_ids.*' => ['integer', 'distinct', Rule::exists('roles', 'id')],
         ]);
-        $id = DB::transaction(function () use ($data) {
+        $id = DB::transaction(function () use ($data, $request) {
             $id = DB::table('users')->insertGetId([
                 'name' => $data['name'], 'email' => $data['email'],
                 'password' => Hash::make($data['password']), 'status' => $data['status'],
@@ -84,6 +99,10 @@ class AdminUserController extends Controller
             foreach ($data['role_ids'] as $rid) {
                 DB::table('user_roles')->insert(['user_id' => $id, 'role_id' => $rid]);
             }
+            $this->logAction($request, 'user_created', (int) $id, null, [
+                'name' => $data['name'], 'email' => $data['email'],
+                'status' => $data['status'], 'role_ids' => $data['role_ids'],
+            ]);
             return $id;
         });
         return response()->json(['user' => $this->formatUser(DB::table('users')->find($id))], 201);
@@ -111,7 +130,9 @@ class AdminUserController extends Controller
                 return response()->json(['message' => 'You cannot remove your own administrator role.'], 422);
             }
         }
-        DB::transaction(function () use ($data, $id) {
+        DB::transaction(function () use ($data, $id, $request) {
+            $before = DB::table('users')->where('id', $id)->first(['name', 'email', 'status']);
+            $beforeRoles = DB::table('user_roles')->where('user_id', $id)->pluck('role_id')->all();
             $update = [
                 'name' => $data['name'], 'email' => $data['email'],
                 'status' => $data['status'], 'updated_at' => now(),
@@ -122,6 +143,13 @@ class AdminUserController extends Controller
             foreach ($data['role_ids'] as $rid) {
                 DB::table('user_roles')->insert(['user_id' => $id, 'role_id' => $rid]);
             }
+            $this->logAction($request, 'user_updated', $id, [
+                'name' => $before->name, 'email' => $before->email,
+                'status' => $before->status, 'role_ids' => $beforeRoles,
+            ], [
+                'name' => $data['name'], 'email' => $data['email'],
+                'status' => $data['status'], 'role_ids' => $data['role_ids'],
+            ]);
         });
         return response()->json(['user' => $this->formatUser(DB::table('users')->find($id))]);
     }
@@ -134,10 +162,15 @@ class AdminUserController extends Controller
         }
         abort_unless(DB::table('users')->where('id', $id)->exists(), 404);
         try {
-            DB::transaction(function () use ($id) {
+            DB::transaction(function () use ($id, $request) {
+                $before = DB::table('users')->where('id', $id)->first(['name', 'email', 'status']);
                 DB::table('user_roles')->where('user_id', $id)->delete();
                 // Foreign-key restrictions on orders, audit logs, payments etc. must stay enabled.
                 DB::table('users')->where('id', $id)->delete();
+                $this->logAction($request, 'user_deleted', $id, [
+                    'name' => $before->name, 'email' => $before->email,
+                    'status' => $before->status,
+                ], null);
             });
         } catch (QueryException $e) {
             return response()->json([

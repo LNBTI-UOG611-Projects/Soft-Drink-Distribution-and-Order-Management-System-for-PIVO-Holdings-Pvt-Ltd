@@ -1,9 +1,9 @@
 import axios from 'axios';
 
-// Uses the Vite /api and /sanctum proxies in this repository.
+// Uses the same Laravel host as Keshan's Sanctum client.
 // Never put database credentials or service-role keys in the browser.
 const http = axios.create({
-  baseURL: '/',
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000',
   withCredentials: true,
   withXSRFToken: true,
   headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
@@ -28,7 +28,7 @@ export const managementApi = {
     await csrf();
     return (await http.delete(`/api/admin/users/${id}`)).data;
   },
-  overview: async () => (await http.get('/api/manager/overview')).data,
+  overview: async (params = {}) => (await http.get('/api/manager/overview', { params })).data,
 };
 
 export function explainApiError(error) {
@@ -40,3 +40,11 @@ export function explainApiError(error) {
 }
 
 export const DEMO_MODE = import.meta.env.DEV && import.meta.env.VITE_PIVO_DEMO_MODE !== 'false';
+
+// PIVO administrator role permissions and audit API.
+managementApi.permissions = async () => (await http.get('/api/admin/permissions')).data;
+managementApi.updateRolePermissions = async (id, permission_ids) => {
+  await csrf();
+  return (await http.put(`/api/admin/roles/${id}/permissions`, { permission_ids })).data;
+};
+managementApi.auditLogs = async (params = {}) => (await http.get('/api/admin/audit-logs', { params })).data;
