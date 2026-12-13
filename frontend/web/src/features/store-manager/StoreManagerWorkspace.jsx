@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import DashboardLayout from '../store-finance-shared/components/DashboardLayout';
 import StoreDashboard from './pages/StoreDashboard';
+import ProductManagement from './pages/ProductManagement';
 import { getProducts } from './services/productService';
 
 const navigation = [
@@ -21,6 +22,8 @@ export default function StoreManagerWorkspace({
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!isDemo) return;
+
     let cancelled = false;
 
     async function loadProducts() {
@@ -46,7 +49,12 @@ export default function StoreManagerWorkspace({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isDemo]);
+
+  async function refreshProducts() {
+    const data = await getProducts();
+    setProducts(data);
+  }
 
   if (!isDemo) {
     return (
@@ -83,13 +91,16 @@ export default function StoreManagerWorkspace({
           products={products}
           onNavigate={setActivePage}
         />
+      ) : activePage === 'products' ? (
+        <ProductManagement
+          products={products}
+          onProductsChanged={refreshProducts}
+        />
       ) : (
         <section className="rounded-xl border border-slate-200 bg-white p-6">
 
           <h1 className="text-2xl font-bold">
-            {activePage === 'products'
-              ? 'Product Management'
-              : 'Inventory Management'}
+            Inventory Management
           </h1>
 
           <p className="mt-3 text-slate-600">

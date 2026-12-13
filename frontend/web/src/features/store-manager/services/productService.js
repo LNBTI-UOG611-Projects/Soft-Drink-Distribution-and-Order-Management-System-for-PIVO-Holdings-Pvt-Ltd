@@ -1,3 +1,8 @@
+import {
+  validateProduct,
+  normalizeProduct,
+} from './productValidation.js';
+
 const initialProducts = [
   {
     id: 1,
@@ -134,4 +139,106 @@ export function getProductSummary(items) {
       (product) => getStockStatus(product) !== 'in_stock'
     ),
   };
+}
+
+function ensureValidProduct(
+  values,
+  currentProductId = null
+) {
+  const errors = validateProduct(
+    values,
+    products,
+    currentProductId
+  );
+
+  if (Object.keys(errors).length > 0) {
+    throw new Error(Object.values(errors)[0]);
+  }
+}
+
+function findProductIndex(productId) {
+  const index = products.findIndex(
+    (product) => product.id === productId
+  );
+
+  if (index === -1) {
+    throw new Error('Product not found.');
+  }
+
+  return index;
+}
+
+export async function getProduct(productId) {
+  const index = findProductIndex(productId);
+
+  return structuredClone(products[index]);
+}
+
+export async function createProduct(values) {
+  ensureValidProduct(values);
+
+  const data = normalizeProduct(values);
+
+  const nextId =
+    Math.max(0, ...products.map((product) => product.id)) + 1;
+
+  const product = {
+    id: nextId,
+
+    ...data,
+
+    status: 'active',
+
+    inventory: {
+      quantity_on_hand: 0,
+      quantity_reserved: 0,
+      reorder_level: 0,
+    },
+  };
+
+  products = [...products, product];
+
+  return structuredClone(product);
+}
+
+export async function updateProduct(productId, values) {
+  const index = findProductIndex(productId);
+
+  const existing = products[index];
+
+  const merged = {
+    product_name: values.product_name ?? existing.product_name,
+
+    description: Object.hasOwn(values, 'description')
+      ? values.description
+      : existing.description,
+
+    unit_price: values.unit_price ?? existing.unit_price,
+  };
+
+ensureValidProduct(merged, productId);
+
+  const data = normalizeProduct(merged);
+
+  products[index] = {
+    ...existing,
+    ...data,
+  };
+
+  return structuredClone(products[index]);
+}
+
+export async function updateProductStatus(productId, status) {
+  if (!['active', 'inactive'].includes(status)) {
+    throw new Error('Invalid product status.');
+  }
+
+  const index = findProductIndex(productId);
+
+  products[index] = {
+    ...products[index],
+    status,
+  };
+
+  return structuredClone(products[index]);
 }
