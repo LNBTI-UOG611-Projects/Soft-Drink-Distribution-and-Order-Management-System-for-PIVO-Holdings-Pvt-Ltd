@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Product extends Model
 {
@@ -18,5 +19,13 @@ class Product extends Model
         return [
             'unit_price' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Get the inventory associated with this product.
+     */
+    public function inventory(): HasOne
+    {
+        return $this->hasOne(Inventory::class);
     }
 }
