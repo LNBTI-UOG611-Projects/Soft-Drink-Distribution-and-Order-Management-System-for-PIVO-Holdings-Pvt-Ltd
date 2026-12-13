@@ -1,64 +1,122 @@
-const statusStyles = {
+const styles = {
+  success:
+    'border-green-300 bg-green-50 text-green-900',
+
+  warning:
+    'border-amber-300 bg-amber-50 text-amber-950',
+
+  danger:
+    'border-red-300 bg-red-50 text-red-900',
+
+  neutral:
+    'border-slate-300 bg-slate-100 text-slate-800',
+
+  info:
+    'border-blue-300 bg-blue-50 text-blue-900',
+};
+
+const statuses = {
   active: {
     label: 'Active',
     symbol: '✓',
-    style: 'bg-green-100 text-green-900',
+    tone: 'success',
   },
+
   inactive: {
     label: 'Inactive',
     symbol: 'Ⅱ',
-    style: 'bg-slate-200 text-slate-800',
+    tone: 'neutral',
   },
+
   in_stock: {
     label: 'In stock',
     symbol: '✓',
-    style: 'bg-green-100 text-green-900',
+    tone: 'success',
   },
+
   low_stock: {
     label: 'Low stock',
     symbol: '!',
-    style: 'bg-amber-100 text-amber-900',
+    tone: 'warning',
   },
+
   out_of_stock: {
     label: 'Out of stock',
     symbol: '×',
-    style: 'bg-red-100 text-red-900',
+    tone: 'danger',
   },
+
   paid: {
     label: 'Paid',
     symbol: '✓',
-    style: 'bg-green-100 text-green-900',
+    tone: 'success',
   },
-  pending: {
-    label: 'Pending',
-    symbol: '…',
-    style: 'bg-blue-100 text-blue-900',
+
+  unpaid: {
+    label: 'Unpaid',
+    symbol: '!',
+    tone: 'warning',
   },
+
+  partially_paid: {
+    label: 'Partially paid',
+    symbol: '◐',
+    tone: 'info',
+  },
+
   partial: {
     label: 'Partially paid',
     symbol: '◐',
-    style: 'bg-amber-100 text-amber-900',
+    tone: 'info',
   },
+
+  pending: {
+    label: 'Pending',
+    symbol: '…',
+    tone: 'warning',
+  },
+
   overdue: {
     label: 'Overdue',
     symbol: '!',
-    style: 'bg-red-100 text-red-900',
+    tone: 'danger',
+  },
+
+  cancelled: {
+    label: 'Cancelled',
+    symbol: '×',
+    tone: 'neutral',
+  },
+
+  verified: {
+    label: 'Verified',
+    symbol: '✓',
+    tone: 'success',
+  },
+
+  rejected: {
+    label: 'Rejected',
+    symbol: '×',
+    tone: 'danger',
   },
 };
 
 export default function StatusBadge({ status }) {
-  const config = statusStyles[status] || {
+  const item = statuses[status] ?? {
     label: 'Unknown',
     symbol: '?',
-    style: 'bg-slate-100 text-slate-800',
+    tone: 'neutral',
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${config.style}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold ${styles[item.tone]}`}
     >
-      <span aria-hidden="true">{config.symbol}</span>
-      {config.label}
+      <span aria-hidden="true">
+        {item.symbol}
+      </span>
+
+      {item.label}
     </span>
   );
 }
