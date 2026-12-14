@@ -313,4 +313,31 @@ class ShopOrderApiTest extends TestCase
             "/api/shop-owner/orders/{$otherOrderId}"
         )->assertNotFound();
     }
+
+    public function test_shop_owner_can_view_own_shop_and_product_prices(): void
+    {
+        $this->actingAs($this->owner);
+
+        $this->getJson('/api/shop-owner/bootstrap')
+            ->assertOk()
+            ->assertJsonPath('data.shops.0.id', $this->shopId)
+            ->assertJsonPath(
+                'data.shops.0.shop_name',
+                'Test PIVO Shop'
+            )
+            ->assertJsonPath(
+                'data.products.0.product_name',
+                'Mango Nectar'
+            )
+            ->assertJsonPath(
+                'data.products.0.unit_price',
+                '125.50'
+            );
+    }
+
+    public function test_guest_cannot_view_shop_owner_data(): void
+    {
+        $this->getJson('/api/shop-owner/bootstrap')
+            ->assertUnauthorized();
+    }
 }

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ShopOrderController;
+use App\Http\Controllers\Api\ShopOwnerDataController;
 
 // Existing API status endpoint
 Route::get('/pivo-status', function () {
@@ -18,9 +19,13 @@ Route::get('/products', [
 ]);
 
 // Shop Owner APIs - authenticated users only
-Route::middleware('auth')
-    ->prefix('shop-owner')
-    ->group(function () {
+        Route::middleware(
+            app()->environment('local') && config('database.default') === 'sqlite'
+                ? ['web', 'auth:web']
+                : ['auth']
+        )
+            ->prefix('shop-owner')
+            ->group(function () {
 
         // Order history
         Route::get('/orders', [
@@ -32,6 +37,12 @@ Route::middleware('auth')
         Route::post('/orders', [
             ShopOrderController::class,
             'store'
+        ]);
+
+        // Authenticated Shop Owner dashboard data
+        Route::get('/bootstrap', [
+            ShopOwnerDataController::class,
+            'index'
         ]);
 
         // View single order
