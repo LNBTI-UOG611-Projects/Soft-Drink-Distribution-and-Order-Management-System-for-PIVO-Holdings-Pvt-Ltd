@@ -5,6 +5,7 @@ import ManagerDashboard from './pages/ManagerDashboard.jsx';
 import AdminUsers from './pages/AdminUsers.jsx';
 import AdminPermissions from './pages/AdminPermissions.jsx';
 import AdminAuditLogs from './pages/AdminAuditLogs.jsx';
+import AdminSettings from './pages/AdminSettings.jsx';
 
 function ComingSoon({ title, description }) {
   return (
@@ -77,6 +78,9 @@ export default function App() {
         <Route path="/admin/users" element={<AdminUsers />} />
         <Route path="/admin/permissions" element={<AdminPermissions />} />
         <Route path="/admin/audit-logs" element={<AdminAuditLogs />} />
+
+
+        <Route path="/admin/settings" element={<AdminSettings />} />
       
       </Routes>
     </BrowserRouter>

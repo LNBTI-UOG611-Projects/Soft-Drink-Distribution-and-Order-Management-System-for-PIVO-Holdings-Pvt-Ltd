@@ -48,3 +48,23 @@ managementApi.updateRolePermissions = async (id, permission_ids) => {
   return (await http.put(`/api/admin/roles/${id}/permissions`, { permission_ids })).data;
 };
 managementApi.auditLogs = async (params = {}) => (await http.get('/api/admin/audit-logs', { params })).data;
+
+
+managementApi.settings = async () =>
+  (await http.get('/api/admin/settings')).data;
+
+managementApi.createSetting = async (data) => {
+  await csrf();
+  return (await http.post('/api/admin/settings', data)).data;
+};
+
+managementApi.updateSetting = async (id, data) => {
+  await csrf();
+  return (await http.put(`/api/admin/settings/${id}`, data)).data;
+};
+
+managementApi.deleteSetting = async (id) => {
+  await csrf();
+  return (await http.delete(`/api/admin/settings/${id}`)).data;
+};
+

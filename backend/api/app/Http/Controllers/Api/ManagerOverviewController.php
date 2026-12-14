@@ -54,15 +54,46 @@ class ManagerOverviewController extends Controller
             'deliveries' => (clone $deliveries)->count(),
             'invoices' => (clone $invoices)->count(),
             'gross_order_amount' => (float) (clone $orders)->sum('total_amount'),
+            
             // Payments include every status: use breakdown before interpreting money as collected revenue.
             'recorded_payment_amount' => (float) (clone $payments)->sum('amount'),
+            'verified_payment_amount' => (float) (clone $payments)
+                ->where('status', 'verified')
+                ->sum('amount'),
+            
             'invoice_amount' => (float) (clone $invoices)->sum('total_amount'),
+            
             'orders_by_status' => (clone $orders)->select('status')->selectRaw('COUNT(*) as count, SUM(total_amount) as amount')
                 ->groupBy('status')->orderBy('status')->get(),
+            'daily_order_trend' => (clone $orders)
+                ->selectRaw('DATE(order_date) as date, COUNT(*) as order_count, SUM(total_amount) as total_amount')
+                ->groupByRaw('DATE(order_date)')
+                ->orderBy('date')
+                ->get(),
+                
             'payments_by_status' => (clone $payments)->select('status')->selectRaw('COUNT(*) as count, SUM(amount) as amount')
                 ->groupBy('status')->orderBy('status')->get(),
+
+
             'deliveries_by_status' => (clone $deliveries)->select('status')->selectRaw('COUNT(*) as count')
                 ->groupBy('status')->orderBy('status')->get(),
+            'completed_deliveries' => (clone $deliveries)
+                ->where('status', 'delivered')
+                ->count(),
+
+            'failed_deliveries' => (clone $deliveries)
+                ->where('status', 'failed')
+                ->count(),
+
+            'delivery_success_rate' => (clone $deliveries)->count() > 0
+                ? round(
+                    (clone $deliveries)->where('status', 'delivered')->count()
+                    / (clone $deliveries)->count() * 100,
+                    2
+                )
+                : 0,
+
+                
             'inventory' => $stock,
             'low_stock_count' => $stock->where('low_stock', true)->count(),
         ]);
