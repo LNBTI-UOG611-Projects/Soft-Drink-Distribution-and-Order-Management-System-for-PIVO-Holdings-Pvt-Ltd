@@ -22,6 +22,7 @@ export function getInventorySummary(products) {
         !Number.isInteger(reserved) ||
         onHand < 0 ||
         reserved < 0 ||
+        !Number.isInteger(available) ||
         available < 0
       ) {
         summary.unknownProducts += 1;
